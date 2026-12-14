@@ -79,6 +79,13 @@ export default function ManageReservation({ reservationId, manageToken }) {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw Object.assign(new Error(publicReservationError(payload, response.status, "Impossible de modifier la réservation.")), { apiUnavailable: response.status >= 500 });
+      if (payload.requiresAction) {
+        if (payload.reservation?._id !== reservationId || payload.reservation.status !== "AwaitingBankHold") {
+          throw new Error("Impossible de vérifier la demande de validation bancaire. Contactez le restaurant.");
+        }
+        window.location.assign(`/reservations/${encodeURIComponent(reservationId)}/bank-hold`);
+        return;
+      }
       setReservation(payload.reservation || reservation);
       setManagement(payload.management || null);
       setEditing(false); setConfirmCancel(false);
