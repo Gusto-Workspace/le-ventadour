@@ -2140,35 +2140,37 @@ blockquote {
 .menu-template--priced-options .menu-template-sections { min-height: 0; }
 .menu-template--priced-options .menu-template-content { align-self: center; }
 .menu-template--priced-options .menu-template-sections { justify-content: flex-start; }
-.menu-template--priced-options .menu-template-course {
+.menu-template--priced-options .menu-template-course,
+.menu-template-course.menu-template-course--formula {
   display: block;
   margin: 0;
   border-bottom: 1px solid #d7c6bc;
   padding: 22px 0;
 }
-.menu-template--priced-options .menu-template-course:first-child { padding-top: 0; }
-.menu-template--priced-options .menu-template-course:last-child { border-bottom: 0; padding-bottom: 0; }
-.menu-template--priced-options .menu-template-course-heading {
+:is(.menu-template--priced-options .menu-template-course, .menu-template-course.menu-template-course--formula):first-child { padding-top: 0; }
+:is(.menu-template--priced-options .menu-template-course, .menu-template-course.menu-template-course--formula):last-child { border-bottom: 0; padding-bottom: 0; }
+:is(.menu-template--priced-options, .menu-template-course--formula) .menu-template-course-heading {
   display: grid;
   grid-template-columns: 50px minmax(0, 1fr) max-content;
   align-items: center;
   gap: 12px;
 }
-.menu-template--priced-options .menu-template-course-index { gap: 10px; white-space: nowrap; }
-.menu-template--priced-options .menu-template-course-index i { width: 20px; }
-.menu-template--priced-options .menu-template-course-heading h3 {
+:is(.menu-template--priced-options, .menu-template-course--formula) .menu-template-course-index { gap: 10px; white-space: nowrap; }
+:is(.menu-template--priced-options, .menu-template-course--formula) .menu-template-course-index i { width: 20px; }
+:is(.menu-template--priced-options, .menu-template-course--formula) .menu-template-course-heading h3 {
   margin: 0;
   font-size: clamp(20px, 1.8vw, 25px);
   font-weight: 400;
   line-height: 1.25;
   white-space: nowrap;
 }
-.menu-template--priced-options .menu-template-course-price {
+:is(.menu-template--priced-options, .menu-template-course--formula) .menu-template-course-price {
   margin: 0;
   justify-self: end;
   font-size: 21px;
   white-space: nowrap;
 }
+.menu-template-course--formula .menu-template-course-heading h3 { white-space: normal; overflow-wrap: anywhere; }
 .menu-template--priced-options .menu-template-course-items { margin: 10px 0 0 62px; }
 .menu-template--description-only .menu-template-inner { display: block; }
 .menu-template--description-only .menu-template-editorial {
@@ -4000,8 +4002,8 @@ blockquote {
   .printed-menu-photo-wrap {
     width: 88%;
   }
-  .menu-template--priced-options .menu-template-course-heading { grid-template-columns: 32px minmax(0, 1fr) max-content; gap: 8px; }
-  .menu-template--priced-options .menu-template-course-index i { display: none; }
+  :is(.menu-template--priced-options, .menu-template-course--formula) .menu-template-course-heading { grid-template-columns: 32px minmax(0, 1fr) max-content; gap: 8px; }
+  :is(.menu-template--priced-options, .menu-template-course--formula) .menu-template-course-index i { display: none; }
   .menu-template--priced-options .menu-template-course-heading h3 { white-space: normal; }
   .menu-template--priced-options .menu-template-course-items { margin-left: 40px; }
   .menu-template--description-only .printed-menu-photo-wrap { width: 88%; margin: 35px auto 0; }

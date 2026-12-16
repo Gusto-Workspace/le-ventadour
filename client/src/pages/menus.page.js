@@ -9,11 +9,11 @@ import { useRestaurant } from "@/contexts/restaurant.context";
 import { normalizeDishCategories, addMenuVisual } from "@/_assets/utils/restaurant-data.utils";
 import GustoPrint, { useGustoPrintMode } from "@/components/_shared/gusto-print.component";
 
-function MenuTemplateSections({ sections }) {
+function MenuTemplateSections({ sections, printMode }) {
   return (
     <div className="menu-template-sections">
       {sections.map((section, sectionIndex) => (
-        <div className="menu-template-course" key={section.id || `${section.title}-${sectionIndex}`}>
+        <div className={`menu-template-course${section.price && !printMode ? " menu-template-course--formula" : ""}`} key={section.id || `${section.title}-${sectionIndex}`}>
           <div className="menu-template-course-heading">
             <p className="menu-template-course-index"><span>{String(sectionIndex + 1).padStart(2, "0")}</span><i /></p>
             <h3>{section.title}</h3>
@@ -67,7 +67,7 @@ function MenuTemplate({ menu, index, printMode = false }) {
           )}
         </div>
         {menu.blocks.length > 0 && <div className="menu-template-content">
-          <MenuTemplateSections sections={menu.blocks} />
+          <MenuTemplateSections sections={menu.blocks} printMode={printMode} />
         </div>}
       </div>
       {!printMode && <Image src={homeAsset("feuille-section-cuisine")} alt="" width={480} height={480} className="printed-menu-leaf" aria-hidden="true" />}
