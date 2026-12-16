@@ -120,69 +120,12 @@ export function getContactOpeningHours(hours = []) {
   });
 }
 
-function menuItemName(dish) {
-  return text(typeof dish === "string" ? dish : dish?.name);
-}
-
-function mapMenuDish(dish, index) {
-  const name = menuItemName(dish);
-  if (!name) return null;
+export function addMenuVisual(menu, index) {
   return {
-    id: String(dish?._id || `${name}-${index}`),
-    name,
-    description: text(dish?.description),
-    price: Number(dish?.price) > 0 ? Number(dish.price) : null,
+    ...menu,
+    ...menuImageCycle[index % menuImageCycle.length],
+    imageLabel: index === 0 ? "DES PRODUITS DE SAISON" : "LE GOÛT DU FAIT MAISON",
   };
-}
-
-function splitDescription(value) {
-  return text(value).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-}
-
-export function normalizeMenus(restaurant) {
-  return (Array.isArray(restaurant?.menus) ? restaurant.menus : [])
-    .filter((menu) => menu && menu.visible !== false)
-    .map((menu, index) => {
-      const menuName = text(menu.name);
-      const menuVisual = menuImageCycle[index % menuImageCycle.length];
-      const customGroups = Array.isArray(menu.customGroups) ? menu.customGroups : [];
-      const combinations = Array.isArray(menu.combinations) ? menu.combinations : [];
-      const sections = menu.type === "custom"
-        ? customGroups.map((group, groupIndex) => ({
-            id: `${menu._id || index}-group-${groupIndex}`,
-            title: text(group.categoryName) || `Choix ${groupIndex + 1}`,
-            items: (Array.isArray(group.dishes) ? group.dishes : []).map(mapMenuDish).filter(Boolean).map((dish, dishIndex, dishes) => ({
-              ...dish,
-              relationAfter: dishIndex < dishes.length - 1
-                ? ((group.relations || [])[dishIndex] || group.relation) === "and" ? "Et" : "Ou"
-                : "",
-            })),
-          })).filter((section) => section.items.length)
-        : combinations.map((combination, combinationIndex) => ({
-            id: `${menu._id || index}-combination-${combinationIndex}`,
-            title: (Array.isArray(combination.categories) ? combination.categories : [])
-              .map(text).filter(Boolean).join(" · ") || `Proposition ${combinationIndex + 1}`,
-            price: Number(combination.price) > 0 ? Number(combination.price) : null,
-            items: splitDescription(combination.description),
-          })).filter((section) => section.title || section.items.length);
-
-      if (menu.type === "custom" && !sections.length) {
-        const items = (Array.isArray(menu.dishes) ? menu.dishes : []).map(menuItemName).filter(Boolean);
-        if (items.length) sections.push({ id: `${menu._id || index}-selection`, title: "Sélection", items });
-      }
-
-      return {
-        id: String(menu._id || `menu-${index + 1}`),
-        title: menuName || `Menu ${index + 1}`,
-        description: text(menu.description),
-        price: Number(menu.price) > 0 ? Number(menu.price) : null,
-        sections,
-        image: menuVisual.image,
-        imageAlt: menuVisual.imageAlt,
-        imageLabel: index === 0 ? "DES PRODUITS DE SAISON" : "LE GOÛT DU FAIT MAISON",
-        showAllergens: false,
-      };
-    });
 }
 
 export function normalizeDishCategories(restaurant) {

@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import usePublicMenus from "@/contexts/use-public-menus";
 import Link from "next/link";
 import Image from "next/image";
 import ArrowIcon from "@/components/_shared/arrow-icon.component";
@@ -6,10 +6,10 @@ import InteriorLayout from "@/components/_shared/interior/interior-layout.compon
 import EditorialPhoto from "@/components/_shared/interior/editorial-photo.component";
 import { homeAsset } from "@/_assets/utils/home-assets.utils";
 import { useRestaurant } from "@/contexts/restaurant.context";
-import { normalizeDishCategories, normalizeMenus } from "@/_assets/utils/restaurant-data.utils";
+import { normalizeDishCategories, addMenuVisual } from "@/_assets/utils/restaurant-data.utils";
 import GustoPrint, { useGustoPrintMode } from "@/components/_shared/gusto-print.component";
 
-function MenuTemplateSections({ sections, showAllergens = false }) {
+function MenuTemplateSections({ sections }) {
   return (
     <div className="menu-template-sections">
       {sections.map((section, sectionIndex) => (
@@ -17,19 +17,20 @@ function MenuTemplateSections({ sections, showAllergens = false }) {
           <div className="menu-template-course-heading">
             <p className="menu-template-course-index"><span>{String(sectionIndex + 1).padStart(2, "0")}</span><i /></p>
             <h3>{section.title}</h3>
-            {section.price != null && <span className="menu-template-course-price">{section.price} €</span>}
+            {section.price && <span className="menu-template-course-price">{section.price}</span>}
           </div>
-          {section.items.length > 0 && <div className="menu-template-course-items">
-            {section.items.map((item, itemIndex) => (
-              <Fragment key={item.id || `${item.name || item}-${itemIndex}`}>
-              <div className={`menu-template-item${item.relationAfter ? " menu-template-item--relation" : ""}`}>
-                <div><p>{item.name || item}</p>
-                  {item.description && <small>{item.description}</small>}
-                  {showAllergens && item.allergens?.length > 0 && <small className="menu-template-allergens">( allergène {item.allergens.join(", ")} )</small>}
+          {section.description && <p style={{ whiteSpace: "pre-line" }}>{section.description}</p>}
+          {section.dishes.length > 0 && <div className="menu-template-course-items">
+            {section.dishes.map((dish) => (
+              <div key={dish.id} data-print-dish>
+                {dish.separatorBefore && <p className="menu-template-relation">{dish.separatorBefore}</p>}
+                <div className="menu-template-item">
+                  <div style={{ whiteSpace: "pre-line" }}>
+                    <p>{dish.name}{dish.supplement && <small> (+{dish.supplement})</small>}</p>
+                    {dish.description && <small>{dish.description}</small>}
+                  </div>
                 </div>
               </div>
-              {item.relationAfter && <p className="menu-template-relation">{item.relationAfter}</p>}
-              </Fragment>
             ))}
           </div>}
         </div>
@@ -39,11 +40,12 @@ function MenuTemplateSections({ sections, showAllergens = false }) {
 }
 
 function MenuTemplate({ menu, index, printMode = false }) {
-  const menuName = menu.title.replace(/^menu\s+/i, "").trim();
+  const menuPrefix = menu.title.match(/^menu\s+/i)?.[0];
+  const menuName = menuPrefix ? menu.title.slice(menuPrefix.length) : menu.title;
   const menuId = `${printMode ? "print-" : ""}${menu.id || `menu-${index + 1}`}`;
   const imageSrc = menu.image?.startsWith("/") ? menu.image : menu.image ? homeAsset(menu.image) : null;
-  const pricedOptions = menu.sections.length > 0 && menu.sections.every((section) => section.price != null);
-  const descriptionOnly = Boolean(menu.description) && menu.sections.length === 0;
+  const pricedOptions = menu.blocks.length > 0 && menu.blocks.every((section) => section.price != null);
+  const descriptionOnly = Boolean(menu.description) && menu.blocks.length === 0;
 
   return (
     <section id={menuId} className={`printed-menu menu-template${index % 2 === 1 ? " menu-template--white" : ""}${pricedOptions ? " menu-template--priced-options" : ""}${descriptionOnly ? " menu-template--description-only" : ""}`} aria-labelledby={`${menuId}-title`}>
@@ -51,9 +53,9 @@ function MenuTemplate({ menu, index, printMode = false }) {
         <div className="printed-menu-editorial menu-template-editorial">
           <div className="printed-menu-heading menu-template-heading">
             {menu.eyebrow && <p className="eyebrow">{menu.eyebrow}</p>}
-            <h2 id={`${menuId}-title`}><span>Menu</span><em>{menuName}</em></h2>
-            {menu.price != null && <p className="menu-formula-price">{menu.price} €</p>}
-            {menu.description && <><span className="small-rule" /><p className="printed-menu-description">{menu.description}</p></>}
+            <h2 id={`${menuId}-title`}>{menuPrefix && <span>{menuPrefix}</span>}<em>{menuName}</em></h2>
+            {menu.price && <p className="menu-formula-price">{menu.price}</p>}
+            {menu.description && <><span className="small-rule" /><p className="printed-menu-description" style={{ whiteSpace: "pre-line" }}>{menu.description}</p></>}
             {menu.notes?.length > 0 && <div className="printed-menu-notes">{menu.notes.map((note, noteIndex) => <p key={note.id || noteIndex}>{note.text || note}</p>)}</div>}
           </div>
           {!printMode && imageSrc && (
@@ -64,22 +66,23 @@ function MenuTemplate({ menu, index, printMode = false }) {
             </div>
           )}
         </div>
-        {menu.sections.length > 0 && <div className="menu-template-content">
-          <MenuTemplateSections sections={menu.sections} showAllergens={menu.showAllergens} />
+        {menu.blocks.length > 0 && <div className="menu-template-content">
+          <MenuTemplateSections sections={menu.blocks} />
         </div>}
       </div>
       {!printMode && <Image src={homeAsset("feuille-section-cuisine")} alt="" width={480} height={480} className="printed-menu-leaf" aria-hidden="true" />}
-      {!printMode && menu.price != null && <span className="printed-menu-number" aria-hidden="true">{menu.price}</span>}
+      {!printMode && menu.price && <span className="printed-menu-number" aria-hidden="true">{menu.price.replace(/\s*€$/, "")}</span>}
     </section>
   );
 }
 
 export default function CarteMenusPage() {
   const { restaurant, loading, error } = useRestaurant();
-  const menus = normalizeMenus(restaurant);
+  const { menus: offers, loading: menusLoading, error: menusError } = usePublicMenus();
+  const menus = offers.map(addMenuVisual);
   const categories = normalizeDishCategories(restaurant);
   const { printMode, autoPrint } = useGustoPrintMode();
-  const printedCard = <GustoPrint printMode={printMode} autoPrint={autoPrint} loading={loading} error={error} hasContent={Boolean(restaurant && (menus.length || categories.length))} title="Le Ventadour">
+  const printedCard = <GustoPrint printMode={printMode} autoPrint={autoPrint} loading={loading || menusLoading} error={error || menusError} hasContent={Boolean(restaurant && (menus.length || categories.length))} title="Le Ventadour">
     {menus.map((menu, index) => <MenuTemplate menu={menu} index={index} key={menu.id} printMode />)}
     {categories.length > 0 && <section className={`gusto-print-carte${menus.length ? " gusto-print-new-page" : ""}`}>
       <div className="gusto-print-carte-heading"><p className="eyebrow">À LA CARTE</p><h2>Notre <em>Carte</em></h2></div>
@@ -138,8 +141,9 @@ export default function CarteMenusPage() {
       </section>
 
       <div id="menu-content" aria-live="polite">
-        {loading ? <p className="api-data-message" role="status">Chargement de la carte…</p> : null}
-        {!loading && !error && menus.map((menu, index) => <MenuTemplate menu={menu} index={index} key={menu.id} />)}
+        {menusLoading && <p className="api-data-message" role="status">Chargement des menus…</p>}
+        {menusError && <p className="api-data-message" role="status">Les menus sont temporairement indisponibles.</p>}
+        {menus.map((menu, index) => <MenuTemplate menu={menu} index={index} key={menu.id} />)}
       </div>
 
       <section id="notre-carte" className="a-la-carte" aria-labelledby="carte-title">
