@@ -8,9 +8,10 @@ import { homeAsset } from "@/_assets/utils/home-assets.utils";
 import { useRestaurant } from "@/contexts/restaurant.context";
 import { formatNewsDate, getNewsExcerpt, getNewsImage, getNewsLabel, getVisibleNews } from "@/_assets/utils/news.utils";
 
-function NewsMedia({ item, className = "" }) {
+function NewsMedia({ item }) {
   const image = getNewsImage(item);
-  return <div className={`ventadour-news-image ${className}`}>
+  return <div className="ventadour-news-image">
+    {item?.image && <img className="ventadour-news-image__backdrop" src={image} alt="" aria-hidden="true" loading="lazy" />}
     <img src={image} alt={item?.title || "Actualité du Ventadour"} loading="lazy" />
   </div>;
 }
