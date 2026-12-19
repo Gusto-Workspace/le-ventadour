@@ -91,7 +91,11 @@ export default function ReservationFlow() {
     return { from: formatReservationDateForApi(from), to: formatReservationDateForApi(to) };
   }, [visibleMonth]);
 
+  const availabilityRequest = useRef(null);
   const loadAvailability = useCallback(async () => {
+    availabilityRequest.current?.abort();
+    const request = new AbortController();
+    availabilityRequest.current = request;
     if (restaurantLoading) return;
     if (!restaurant?._id || !apiUrl) {
       setAvailabilityLoading(false);
@@ -102,8 +106,9 @@ export default function ReservationFlow() {
     setAvailabilityError(false);
     try {
       const query = new URLSearchParams(monthRange);
-      const response = await fetch(`${apiUrl}/public/restaurants/${restaurant._id}/reservations?${query}`);
-      const payload = await response.json().catch(() => ({}));
+      const response = await fetch(`${apiUrl}/public/restaurants/${restaurant._id}/reservations?${query}`, { signal: request.signal });
+      const payload = await response.json();
+      if (request.signal.aborted) return;
       if (!response.ok) throw new Error("availability_unavailable");
       setAvailability({
         reservations: Array.isArray(payload.reservations) ? payload.reservations : [],
@@ -111,15 +116,19 @@ export default function ReservationFlow() {
         serviceCoverUsage: Array.isArray(payload.serviceCoverUsage) ? payload.serviceCoverUsage : [],
       });
     } catch (requestError) {
+      if (request.signal.aborted) return;
       console.error("Reservation availability could not be loaded.", requestError);
       setAvailability({ reservations: [], slotCoverUsage: [], serviceCoverUsage: [] });
       setAvailabilityError(true);
     } finally {
-      setAvailabilityLoading(false);
+      if (!request.signal.aborted) setAvailabilityLoading(false);
     }
   }, [apiUrl, monthRange, restaurant?._id, restaurantLoading]);
 
-  useEffect(() => { loadAvailability(); }, [loadAvailability]);
+  useEffect(() => {
+    loadAvailability();
+    return () => availabilityRequest.current?.abort();
+  }, [loadAvailability]);
 
   useEffect(() => {
     const previousStage = previousStageRef.current;
@@ -303,6 +312,13 @@ export default function ReservationFlow() {
         }),
       });
       const payload = await response.json().catch(() => ({}));
+      if (response.status === 409 && selectedOption.type !== "waitlist" && payload.code !== "DAY_LOCK_LOST") {
+        setSelectedTime("");
+        setStep(1);
+        setSubmissionError("Cet horaire n’est plus disponible. Veuillez choisir un autre horaire.");
+        await loadAvailability();
+        return;
+      }
       if (!response.ok) throw Object.assign(new Error("create_failed"), { status: response.status });
       if (payload.requiresAction && !payload.redirectUrl) throw new Error("bank_hold_redirect_missing");
       if (payload.requiresAction && payload.redirectUrl) {
@@ -433,12 +449,13 @@ export default function ReservationFlow() {
 
           <div className="reservation-availability-times">
             <p className="eyebrow reservation-control-label">HORAIRES DISPONIBLES</p>
+            {submissionError ? <p className="reservation-form-error" role="alert">{submissionError}</p> : null}
             {availabilityError ? null : !selectedDate ? (
               <p className="reservation-times-prompt">Choisissez une date pour afficher ses horaires.</p>
             ) : times.length ? (
               <div className="reservation-time-list" aria-label={`Horaires disponibles pour ${guests} convives`}>
               {times.map(({ time, type }) => (
-                <button key={time} type="button" className={`${selectedTime === time ? "is-selected" : ""}${type === "waitlist" ? " is-waitlist" : ""}`} aria-pressed={selectedTime === time} onClick={() => setSelectedTime(time)}>{type === "waitlist" ? `Liste d’attente · ${time}` : time}</button>
+                <button key={time} type="button" className={`${selectedTime === time ? "is-selected" : ""}${type === "waitlist" ? " is-waitlist" : ""}`} aria-pressed={selectedTime === time} onClick={() => { setSelectedTime(time); setSubmissionError(""); }}>{type === "waitlist" ? `Liste d’attente · ${time}` : time}</button>
                 ))}
               </div>
             ) : (
