@@ -40,11 +40,11 @@ export default function HeroHomeSection() {
         </div>
         <div className="hero-aside">
           <div className="hero-keywords"><span>TERROIR</span><i /><span>PARTAGE</span><i /><span>SAVEURS</span></div>
-          <Image src={homeAsset("phrase-section-hero-nav")} alt="Montauban depuis 1992" width={300} height={100} className="hero-handwritten" />
+          <Image src={homeAsset("phrase-section-hero-nav")} alt="Montauban depuis 1992" width={300} height={100} className="hero-handwritten" sizes="(max-width: 1350px) 130px, 165px" />
         </div>
         <span className="hero-century" aria-hidden="true">XVII</span>
       </div>
-      <Image src={homeAsset("feuille-section-hero-nav")} alt="" width={500} height={440} className="hero-leaf" aria-hidden="true" />
+      <Image src={homeAsset("feuille-section-hero-nav")} alt="" width={500} height={440} className="hero-leaf" sizes="(max-width: 900px) 260px, clamp(220px, 25vw, 500px)" aria-hidden="true" />
     </section>
   );
 }

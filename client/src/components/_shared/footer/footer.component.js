@@ -34,8 +34,8 @@ export default function FooterComponent({ contact }) {
         <span>© {new Date().getFullYear()} Le Ventadour – Tous droits réservés.</span>
         <span>Une cuisine, des rencontres, un territoire.</span>
         <nav className="footer-legal-links" aria-label="Informations légales">
-          <Link href="/legales">Mentions légales</Link>
-          <Link href="/policy">Politique de confidentialité</Link>
+          <Link prefetch={false} href="/legales">Mentions légales</Link>
+          <Link prefetch={false} href="/policy">Politique de confidentialité</Link>
           <a href="https://gusto-manager.com" target="_blank" rel="noreferrer">Propulsé par Gusto-Manager</a>
         </nav>
       </div>

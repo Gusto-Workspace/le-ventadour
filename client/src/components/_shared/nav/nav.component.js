@@ -67,9 +67,9 @@ export default function NavComponent() {
       <aside id="mobile-menu" className={`mobile-drawer${open ? " is-open" : ""}`} aria-hidden={!open}>
         <div className="drawer-top"><BrandComponent /><button type="button" aria-label="Fermer le menu" onClick={() => setOpen(false)}>×</button></div>
         <nav aria-label="Navigation mobile">
-          {menuItems.map(([label, href], i) => <Link href={href} key={href} aria-current={pathname === href ? "page" : undefined} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}><small>0{i + 1}</small>{label}<span aria-hidden="true"><ArrowIcon size={18} /></span></Link>)}
+          {menuItems.map(([label, href], i) => <Link prefetch={open ? undefined : false} href={href} key={href} aria-current={pathname === href ? "page" : undefined} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}><small>0{i + 1}</small>{label}<span aria-hidden="true"><ArrowIcon size={18} /></span></Link>)}
         </nav>
-        <Link href="/reservations" className="button button--rust" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>Réserver une table <span><ArrowIcon size={22} /></span></Link>
+        <Link prefetch={open ? undefined : false} href="/reservations" className="button button--rust" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>Réserver une table <span><ArrowIcon size={22} /></span></Link>
       </aside>
     </>
   );
